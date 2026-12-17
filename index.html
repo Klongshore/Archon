@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ember &amp; Rime</title>
+    <meta
+      name="claude:search"
+      content="Ember &amp; Rime is a two-sided strategy game in the browser. Players move fire and ice pieces on a board of shifting warm and cold squares, and landing on an enemy starts a quick real-time arena battle. Win by holding four beacons or defeating every enemy piece. Play against the computer or a friend on one device."
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header>
+        <h1><span class="ember">Ember</span> &amp; <span class="rime">Rime</span></h1>
+        <div class="bar">
+          <button id="newBtn" type="button">New game</button>
+          <button id="helpBtn" type="button">How to play</button>
+          <button id="pauseBtn" type="button" title="P">Pause</button>
+          <button id="muteBtn" type="button" title="M">Sound on</button>
+        </div>
+      </header>
+      <main>
+        <div id="stage">
+          <canvas id="view" width="720" height="540" aria-label="Game board"></canvas>
+
+          <div id="touch" hidden>
+            <div id="stick"><div id="knob"></div></div>
+            <button id="fireBtn" type="button">Strike</button>
+          </div>
+
+          <div id="menu" class="overlay">
+            <div class="card">
+              <h2>Ember &amp; Rime</h2>
+              <p class="lead">
+                Two courts fight over four beacons. Move a piece onto an enemy and the two of them battle it
+                out in the arena.
+              </p>
+              <div class="row">
+                <span class="label">Play</span>
+                <div class="choices" data-group="mode">
+                  <button type="button" data-value="cpu">Against the computer</button>
+                  <button type="button" data-value="pvp">Two players, one device</button>
+                </div>
+              </div>
+              <div class="row" data-only="cpu">
+                <span class="label">Your side</span>
+                <div class="choices" data-group="human">
+                  <button type="button" data-value="ember" class="ember-btn">Ember Court (moves first)</button>
+                  <button type="button" data-value="rime" class="rime-btn">Rime Kin</button>
+                </div>
+              </div>
+              <div class="row" data-only="cpu">
+                <span class="label">Difficulty</span>
+                <div class="choices" data-group="level">
+                  <button type="button" data-value="easy">Easy</button>
+                  <button type="button" data-value="normal">Normal</button>
+                  <button type="button" data-value="hard">Hard</button>
+                </div>
+              </div>
+              <p id="record" class="small"></p>
+              <div class="actions">
+                <button id="startBtn" type="button" class="primary">Start</button>
+                <button id="backBtn" type="button" hidden>Back to the game</button>
+                <button id="menuHelpBtn" type="button">How to play</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="help" class="overlay" hidden>
+            <div class="card scroll">
+              <h2>How to play</h2>
+              <h3>Winning</h3>
+              <p>
+                Defeat every enemy piece, or hold all four glowing beacons through one full enemy turn. Beacons
+                also heal the piece standing on them.
+              </p>
+              <h3>Your turn</h3>
+              <p>
+                Click one of your pieces, then a lit square. Walkers move in straight steps and can't pass other
+                pieces. Flyers (Ashwing, Snowhawk and both leaders) hop over anything. Keyboard: arrow keys move the
+                cursor, Enter picks, Esc lets go.
+              </p>
+              <h3>Battles</h3>
+              <p>
+                Moving onto an enemy starts a battle in the arena. The winner keeps the square and keeps its
+                wounds. Wounds heal a little each turn. If time runs out, the attacker goes back where it came
+                from.
+              </p>
+              <p>
+                <b>One player:</b> move with WASD or the arrow keys, strike with Space, Enter or F. You can also
+                hold the mouse button in the arena to fire toward the pointer. On a touch screen, use the stick
+                and the Strike button.<br />
+                <b>Two players:</b> Ember uses WASD and Space (or F). Rime uses the arrow keys and Enter.
+              </p>
+              <p>
+                Bolts fly where you are moving, or straight at your foe when you stand still. Knights lunge with a
+                wide sweep and their shields soak half of any shot that hits them from the front.
+              </p>
+              <h3>Seasons</h3>
+              <p>
+                The season wheel turns every turn: Blaze, Thaw, Frost, Thaw. Squares with a swirl change between
+                warm and cold. Fighting on your own element's ground makes your hits 25% stronger; on the other
+                side's ground they are 20% weaker. The two outer columns on each side never change.
+              </p>
+              <h3>Leader spells</h3>
+              <p>
+                While your leader lives, you may spend a turn on a spell, once each per game: <b>Mend</b> fully
+                heals one of your pieces, and <b>Turn the wheel</b> jumps the seasons half a turn around.
+              </p>
+              <p><b>P</b> pauses, <b>M</b> turns sound on or off.</p>
+              <div class="actions"><button id="helpClose" type="button" class="primary">Got it</button></div>
+            </div>
+          </div>
+
+          <div id="pauseOv" class="overlay" hidden>
+            <div class="card">
+              <h2>Paused</h2>
+              <p>Press P or the button to go on.</p>
+              <div class="actions"><button id="resumeBtn" type="button" class="primary">Go on</button></div>
+            </div>
+          </div>
+
+          <div id="overOv" class="overlay" hidden>
+            <div class="card">
+              <h2 id="overTitle"></h2>
+              <p id="overText"></p>
+              <div class="actions">
+                <button id="againBtn" type="button" class="primary">Play again</button>
+                <button id="toMenuBtn" type="button">Change settings</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside id="panel">
+          <div id="turnBox"></div>
+          <div class="wheel-row">
+            <canvas id="wheel" width="84" height="84" aria-label="Season wheel"></canvas>
+            <div>
+              <div id="seasonText"></div>
+              <div id="beaconText" class="small"></div>
+            </div>
+          </div>
+          <div id="info" class="small"></div>
+          <div id="spells">
+            <div class="label">Leader spells</div>
+            <button id="mendBtn" type="button">Mend</button>
+            <button id="wheelBtn" type="button">Turn the wheel</button>
+            <div id="spellHint" class="small"></div>
+          </div>
+          <ol id="log"></ol>
+        </aside>
+      </main>
+    </div>
+    <script src="src/data.js"></script>
+    <script src="src/util.js"></script>
+    <script src="src/rules.js"></script>
+    <script src="src/duel.js"></script>
+    <script src="src/ai.js"></script>
+    <script src="src/draw.js"></script>
+    <script src="src/audio.js"></script>
+    <script src="src/game.js"></script>
+  </body>
+</html>
